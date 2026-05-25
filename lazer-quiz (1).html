@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lazer & Recreação para Todas as Idades</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080D1A;
+  --card:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.11);
+  --text:#F0F4FF;
+  --muted:rgba(240,244,255,0.48);
+}
+html,body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Rounded',system-ui,Roboto,sans-serif;
+  min-height:100dvh;
+  user-select:none;
+  -webkit-user-select:none;
+  overflow-x:hidden;
+}
+#game{
+  max-width:430px;
+  margin:0 auto;
+  min-height:100dvh;
+  position:relative;
+}
+.screen{display:none;flex-direction:column;padding:20px 20px 36px;min-height:100dvh}
+.screen.active{display:flex;animation:fadeSlide .3s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float{animation:float 2.8s ease-in-out infinite}
+
+/* ── SPLASH ── */
+#splash{justify-content:center;align-items:center;text-align:center;gap:0;padding-top:40px;padding-bottom:48px}
+.splash-stars{font-size:11px;letter-spacing:7px;color:rgba(240,244,255,.3);margin-bottom:28px}
+.splash-chars{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-bottom:26px}
+.game-title{font-size:30px;font-weight:900;line-height:1.18;letter-spacing:-.5px;margin-bottom:12px}
+.title-em{background:linear-gradient(90deg,#FF6B35,#FF9B71);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.splash-sub{font-size:14px;color:var(--muted);line-height:1.55;max-width:255px;margin:0 auto 44px}
+.btn-play{
+  display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#FF6B35 0%,#E84855 100%);
+  color:white;border:none;border-radius:60px;
+  padding:18px 52px;font-size:17px;font-weight:900;
+  cursor:pointer;letter-spacing:.3px;
+  box-shadow:0 14px 40px rgba(232,72,85,.32);
+  transition:transform .12s,box-shadow .12s;
+}
+.btn-play:active{transform:scale(.95);box-shadow:0 6px 20px rgba(232,72,85,.25)}
+
+/* ── SELECT ── */
+#select-screen{gap:0;padding-top:52px}
+.sel-header{text-align:center;margin-bottom:20px}
+.sel-title{font-size:24px;font-weight:900;margin-bottom:5px}
+.sel-sub{font-size:13px;color:var(--muted)}
+.chars-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.char-card{
+  background:var(--card);border:1.5px solid var(--border);border-radius:22px;
+  padding:18px 10px 14px;display:flex;flex-direction:column;align-items:center;
+  gap:3px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .14s,border-color .2s;min-height:195px;
+}
+.char-card:active{transform:scale(.95)}
+.char-card.done{opacity:.52;pointer-events:none}
+.done-badge{
+  position:absolute;top:9px;right:9px;width:22px;height:22px;
+  border-radius:50%;background:#1B9C4F;display:flex;align-items:center;
+  justify-content:center;font-size:12px;color:white;font-weight:900;
+}
+.char-glow{position:absolute;inset:0;border-radius:22px;opacity:.07;pointer-events:none}
+.c-name{font-size:15px;font-weight:900;margin-top:3px}
+.c-age{font-size:11px;color:var(--muted)}
+.c-tag{font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;margin-top:3px;text-align:center}
+.c-score{font-size:12px;font-weight:800;color:#2EC974;margin-top:1px}
+.finish-row{margin-top:20px;text-align:center}
+
+/* ── QUIZ ── */
+#quiz-screen{gap:14px;padding-top:14px}
+.topbar{display:flex;align-items:center;gap:10px}
+.back-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+  color:white;font-size:17px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:background .14s;
+}
+.back-btn:active{background:rgba(255,255,255,.16)}
+.prog-wrap{flex:1}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.prog-track{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .55s cubic-bezier(.34,1.56,.64,1)}
+.score-pill{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+  border-radius:20px;padding:8px 13px;font-size:13px;font-weight:900;flex-shrink:0;
+}
+.char-showcase{display:flex;flex-direction:column;align-items:center;gap:3px;margin:2px 0}
+.char-showcase .cs-name{font-size:14px;font-weight:800}
+.char-showcase .cs-topic{font-size:11px;color:var(--muted)}
+.q-card{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;
+  animation:fadeIn .3s ease;
+}
+.q-num{font-size:10px;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase;font-weight:800;margin-bottom:9px}
+.q-text{font-size:16px;font-weight:700;line-height:1.5}
+.opts-list{display:flex;flex-direction:column;gap:9px}
+.opt{
+  display:flex;align-items:center;gap:12px;padding:13px 15px;
+  background:var(--card);border:1.5px solid var(--border);border-radius:14px;
+  color:var(--text);font-size:14px;font-weight:500;cursor:pointer;
+  text-align:left;line-height:1.35;transition:all .18s;min-height:52px;
+  -webkit-appearance:none;width:100%;animation:fadeIn .3s ease;
+}
+.opt:active{transform:scale(.98)}
+.opt-l{
+  width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900;flex-shrink:0;transition:background .18s;
+}
+.opt.correct{background:rgba(27,156,79,.18);border-color:#2EC974}
+.opt.correct .opt-l{background:#1B9C4F;color:white}
+.opt.wrong{background:rgba(232,72,85,.18);border-color:#E84855;animation:shake .3s ease}
+.opt.wrong .opt-l{background:#E84855;color:white}
+.opt.reveal-c{border-color:#2EC974;opacity:.55}
+.opt.reveal-c .opt-l{background:#1B9C4F;color:white}
+.opt.off{cursor:default;pointer-events:none}
+/* Feedback inline */
+.fb-wrap{border-radius:20px;padding:20px;animation:slideUp .35s cubic-bezier(.34,1.3,.64,1)}
+.fb-wrap.correct-fb{background:#1B9C4F}
+.fb-wrap.wrong-fb{background:#B8263A}
+.fb-title{font-size:20px;font-weight:900;color:white;margin-bottom:4px}
+.fb-msg{font-size:13px;color:rgba(255,255,255,.82);margin-bottom:16px;line-height:1.45}
+.fb-next{
+  width:100%;padding:15px;background:rgba(255,255,255,.22);border:none;border-radius:50px;
+  color:white;font-size:15px;font-weight:900;cursor:pointer;transition:background .14s;
+}
+.fb-next:active{background:rgba(255,255,255,.32)}
+
+/* ── RESULT ── */
+#result-screen{align-items:center;text-align:center;gap:20px;justify-content:center}
+.score-ring{
+  width:142px;height:142px;border-radius:50%;border:4px solid;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  animation:pop .5s ease forwards;
+}
+.ring-num{font-size:42px;font-weight:900}
+.ring-lbl{font-size:12px;opacity:.6;margin-top:1px}
+.res-title{font-size:26px;font-weight:900}
+.res-msg{font-size:14px;color:var(--muted);max-width:275px;line-height:1.55}
+.mini-chars-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.mini-c{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mini-c .mc-name{font-size:11px;font-weight:900}
+.mini-c .mc-score{font-size:13px;font-weight:900;background:rgba(255,255,255,.09);border-radius:20px;padding:3px 11px}
+.btn-main{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:16px 40px;border-radius:60px;border:none;color:white;
+  font-size:16px;font-weight:900;cursor:pointer;transition:transform .12s;min-height:52px;
+}
+.btn-main:active{transform:scale(.95)}
+.btn-sec{
+  background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);color:white;
+  border-radius:60px;padding:14px 36px;font-size:15px;font-weight:800;cursor:pointer;
+  transition:transform .12s,background .14s;
+}
+.btn-sec:active{transform:scale(.96);background:rgba(255,255,255,.14)}
+.btn-row{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center}
+</style>
+</head>
+<body>
+<div id="game">
+  <div class="screen" id="splash"></div>
+  <div class="screen" id="select-screen"></div>
+  <div class="screen" id="quiz-screen"></div>
+  <div class="screen" id="result-screen"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  GAME DATA
+// ═══════════════════════════════════
+const CHARS = [
+  {
+    id:'child', name:'Ana', label:'Criança', age:'6–10 anos',
+    topic:'Brincar & Movimento', color:'#FF6B35', dark:'#CC4A15',
+    bg:'rgba(255,107,53,0.14)', skin:'#FDBCB4',
+    qs:[
+      {
+        q:'Qual atividade de lazer ajuda a criança a desenvolver a coordenação motora?',
+        opts:[
+          {t:'Jogar futebol, pular corda e correr ao ar livre',c:true},
+          {t:'Ficar parado assistindo TV por longas horas',c:false},
+          {t:'Usar o celular sem parar o dia todo',c:false},
+          {t:'Dormir sem fazer nenhuma atividade',c:false},
+        ]
+      },
+      {
+        q:'O que é recreação para crianças?',
+        opts:[
+          {t:'Ficar em casa sem nenhuma atividade',c:false},
+          {t:'Atividades planejadas que promovem diversão e aprendizado',c:true},
+          {t:'Trabalhar para ajudar os pais nas tarefas',c:false},
+          {t:'Estudar sem pausas ou descanso',c:false},
+        ]
+      },
+      {
+        q:'Qual benefício o lazer traz para o desenvolvimento infantil?',
+        opts:[
+          {t:'Desenvolvimento físico, social e emocional saudável',c:true},
+          {t:'Cansaço excessivo e isolamento',c:false},
+          {t:'Prejuízo nos estudos escolares',c:false},
+          {t:'Atraso no crescimento da criança',c:false},
+        ]
+      },
+    ]
+  },
+  {
+    id:'teen', name:'Pedro', label:'Adolescente', age:'13–17 anos',
+    topic:'Esporte & Cultura', color:'#9B5DE5', dark:'#7038B5',
+    bg:'rgba(155,93,229,0.14)', skin:'#C68642',
+    qs:[
+      {
+        q:'Qual atividade é ideal para adolescentes que querem socializar?',
+        opts:[
+          {t:'Esportes coletivos como vôlei, basquete e futebol',c:true},
+          {t:'Ficar completamente isolado em casa',c:false},
+          {t:'Não praticar nenhuma atividade física',c:false},
+          {t:'Dormir mais de 16 horas por dia',c:false},
+        ]
+      },
+      {
+        q:'O que o lazer ativo proporciona ao adolescente?',
+        opts:[
+          {t:'Apenas cansaço físico sem nenhum benefício',c:false},
+          {t:'Saúde física e mental, autoconfiança e novas amizades',c:true},
+          {t:'Reprovação escolar e mais preguiça',c:false},
+          {t:'Prejuízo na saúde e isolamento social',c:false},
+        ]
+      },
+      {
+        q:'Qual é um exemplo de lazer cultural para adolescentes?',
+        opts:[
+          {t:'Passar o dia todo sem nenhuma atividade',c:false},
+          {t:'Comer em excesso enquanto assiste séries',c:false},
+          {t:'Visitar museus, exposições de arte e teatros',c:true},
+          {t:'Ignorar todas as atividades ao redor',c:false},
+        ]
+      },
+    ]
+  },
+  {
+    id:'adult', name:'Camila', label:'Adulto', age:'25–45 anos',
+    topic:'Equilíbrio & Bem-estar', color:'#2EC4B6', dark:'#1A9A8E',
+    bg:'rgba(46,196,182,0.14)', skin:'#F1C27D',
+    qs:[
+      {
+        q:'Por que o lazer é importante para adultos que trabalham muito?',
+        opts:[
+          {t:'Não tem nenhuma importância para adultos',c:false},
+          {t:'Reduz o estresse e melhora a qualidade de vida',c:true},
+          {t:'Apenas para gastar dinheiro sem necessidade',c:false},
+          {t:'Para evitar responsabilidades profissionais',c:false},
+        ]
+      },
+      {
+        q:'Qual atividade é recomendada para adultos com vida sedentária?',
+        opts:[
+          {t:'Continuar sem se exercitar normalmente',c:false},
+          {t:'Trabalhar ainda mais horas em casa',c:false},
+          {t:'Caminhadas, natação ou aulas de dança',c:true},
+          {t:'Evitar qualquer tipo de esforço físico',c:false},
+        ]
+      },
+      {
+        q:'O que é tempo de qualidade de lazer para adultos?',
+        opts:[
+          {t:'Tempo dedicado a atividades prazerosas e de bem-estar',c:true},
+          {t:'Ficar preso ao celular por muitas horas',c:false},
+          {t:'Trabalhar em casa durante os finais de semana',c:false},
+          {t:'Não realizar absolutamente nenhuma atividade',c:false},
+        ]
+      },
+    ]
+  },
+  {
+    id:'elder', name:'Seu João', label:'Idoso', age:'65+ anos',
+    topic:'Saúde & Socialização', color:'#E84855', dark:'#B5303B',
+    bg:'rgba(232,72,85,0.14)', skin:'#FDBCB4',
+    qs:[
+      {
+        q:'Qual atividade de lazer contribui para a saúde física do idoso?',
+        opts:[
+          {t:'Ficar completamente parado o dia inteiro',c:false},
+          {t:'Evitar qualquer tipo de contato social',c:false},
+          {t:'Hidroginástica e caminhada leve ao ar livre',c:true},
+          {t:'Não sair de casa em hipótese alguma',c:false},
+        ]
+      },
+      {
+        q:'O que a recreação proporciona ao idoso?',
+        opts:[
+          {t:'Bem-estar físico, socialização e saúde mental',c:true},
+          {t:'Isolamento social e tristeza profunda',c:false},
+          {t:'Apenas cansaço físico desnecessário',c:false},
+          {t:'Dificuldade ainda maior de movimentação',c:false},
+        ]
+      },
+      {
+        q:'Qual é um exemplo de lazer social para idosos?',
+        opts:[
+          {t:'Ficar em casa sem interagir com ninguém',c:false},
+          {t:'Evitar completamente as atividades físicas',c:false},
+          {t:'Trabalhar em excesso para distrair a mente',c:false},
+          {t:'Participar de grupos de dança, jogos e encontros comunitários',c:true},
+        ]
+      },
+    ]
+  },
+];
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+const S = {done:{},char:null,q:0,score:0,shuffled:[],answered:false};
+
+// ═══════════════════════════════════
+//  CHARACTER SVGs
+// ═══════════════════════════════════
+function childSVG(w,h,color,skin){
+return `<svg viewBox="0 0 100 130" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="50" cy="31" rx="24" ry="24" fill="#3D1A00"/>
+  <ellipse cx="23" cy="27" rx="7" ry="10" fill="#3D1A00" transform="rotate(-18 23 27)"/>
+  <ellipse cx="77" cy="27" rx="7" ry="10" fill="#3D1A00" transform="rotate(18 77 27)"/>
+  <path d="M15 23 Q23 30 31 23 Q23 19 15 23Z" fill="${color}"/>
+  <path d="M69 23 Q77 30 85 23 Q77 19 69 23Z" fill="${color}"/>
+  <circle cx="50" cy="36" r="21" fill="${skin}"/>
+  <circle cx="34" cy="42" r="5" fill="rgba(255,100,50,.2)"/>
+  <circle cx="66" cy="42" r="5" fill="rgba(255,100,50,.2)"/>
+  <circle cx="43" cy="33" r="3.8" fill="#2D1B0E"/>
+  <circle cx="57" cy="33" r="3.8" fill="#2D1B0E"/>
+  <circle cx="44.4" cy="31.6" r="1.3" fill="white"/>
+  <circle cx="58.4" cy="31.6" r="1.3" fill="white"/>
+  <path d="M41 44 Q50 53 59 44" fill="none" stroke="#C05030" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="44" y="55" width="12" height="9" rx="5" fill="${skin}"/>
+  <path d="M22 64 Q28 58 50 58 Q72 58 78 64 L80 104 Q50 109 20 104Z" fill="${color}"/>
+  <circle cx="50" cy="75" r="2.8" fill="rgba(255,255,255,.28)"/>
+  <circle cx="50" cy="86" r="2.8" fill="rgba(255,255,255,.28)"/>
+  <path d="M22 66 Q9 76 11 95" stroke="${color}" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path d="M78 66 Q91 76 89 95" stroke="${color}" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <circle cx="11" cy="96" r="6.5" fill="${skin}"/>
+  <circle cx="89" cy="96" r="6.5" fill="${skin}"/>
+  <circle cx="89" cy="109" r="9.5" fill="#FF9B00"/>
+  <path d="M81 105 Q89 103 97 107" fill="none" stroke="white" stroke-width="1.5" opacity=".5"/>
+  <path d="M83 98 Q89 104 95 98" fill="none" stroke="white" stroke-width="1.5" opacity=".5"/>
+  <path d="M28 102 L34 126 L50 123 L66 126 L72 102Z" fill="#4A9EFF"/>
+  <ellipse cx="36" cy="126" rx="9" ry="4.5" fill="#1A1A2E"/>
+  <ellipse cx="64" cy="126" rx="9" ry="4.5" fill="#1A1A2E"/>
+</svg>`;}
+
+function teenSVG(w,h,color,skin){
+return `<svg viewBox="0 0 100 130" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="50" cy="25" rx="22" ry="17" fill="#1A0A00"/>
+  <path d="M28 27 Q50 8 72 27 Q66 15 50 12 Q34 15 28 27Z" fill="#1A0A00"/>
+  <path d="M27 26 Q29 13 50 11 Q71 13 73 26" fill="none" stroke="#333" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="21" y="23" width="11" height="13" rx="5" fill="#222"/>
+  <rect x="68" y="23" width="11" height="13" rx="5" fill="#222"/>
+  <rect x="23" y="25" width="7" height="9" rx="3.5" fill="${color}"/>
+  <rect x="70" y="25" width="7" height="9" rx="3.5" fill="${color}"/>
+  <ellipse cx="50" cy="36" rx="20" ry="21" fill="${skin}"/>
+  <circle cx="36" cy="41" r="5" fill="rgba(200,100,60,.14)"/>
+  <circle cx="64" cy="41" r="5" fill="rgba(200,100,60,.14)"/>
+  <circle cx="43" cy="34" r="3.4" fill="#2D1B0E"/>
+  <circle cx="57" cy="34" r="3.4" fill="#2D1B0E"/>
+  <circle cx="44.2" cy="32.8" r="1.2" fill="white"/>
+  <circle cx="58.2" cy="32.8" r="1.2" fill="white"/>
+  <path d="M43 45 Q50 51 57 45" fill="none" stroke="#A0604A" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="44" y="55" width="12" height="9" rx="5" fill="${skin}"/>
+  <path d="M19 63 Q27 56 50 56 Q73 56 81 63 L84 108 Q50 113 16 108Z" fill="${color}"/>
+  <rect x="37" y="86" width="26" height="16" rx="7" fill="rgba(0,0,0,.2)"/>
+  <path d="M31 58 Q50 53 69 58" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+  <path d="M19 64 Q6 74 8 97" stroke="${color}" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M81 64 Q94 74 92 97" stroke="${color}" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <circle cx="8" cy="98" r="7" fill="${skin}"/>
+  <circle cx="92" cy="98" r="7" fill="${skin}"/>
+  <rect x="83" y="94" width="13" height="19" rx="3" fill="#111118"/>
+  <rect x="85" y="96" width="9" height="14" rx="2" fill="#4A9EFF"/>
+  <path d="M26 106 L31 128 L50 125 L69 128 L74 106Z" fill="#2244AA"/>
+  <rect x="26" y="104" width="48" height="5.5" rx="2.5" fill="#2D1800"/>
+  <rect x="45" y="104" width="10" height="5.5" rx="2" fill="#C8A060"/>
+  <ellipse cx="33" cy="128" rx="10" ry="4.5" fill="#111"/>
+  <ellipse cx="67" cy="128" rx="10" ry="4.5" fill="#111"/>
+</svg>`;}
+
+function adultSVG(w,h,color,skin){
+return `<svg viewBox="0 0 100 130" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+  <path d="M53 15 Q65 10 69 22 Q60 24 56 18Z" fill="#7B3A10"/>
+  <path d="M63 19 Q73 30 69 41 Q61 36 63 19Z" fill="#7B3A10"/>
+  <ellipse cx="50" cy="32" rx="20" ry="21" fill="${skin}"/>
+  <path d="M30 28 Q50 9 70 28 Q65 17 50 14 Q35 17 30 28Z" fill="#7B3A10"/>
+  <circle cx="36" cy="36" r="5.5" fill="rgba(220,100,80,.18)"/>
+  <circle cx="64" cy="36" r="5.5" fill="rgba(220,100,80,.18)"/>
+  <circle cx="43" cy="29" r="3.4" fill="#2D1B0E"/>
+  <circle cx="57" cy="29" r="3.4" fill="#2D1B0E"/>
+  <circle cx="44.3" cy="27.8" r="1.2" fill="white"/>
+  <circle cx="58.3" cy="27.8" r="1.2" fill="white"/>
+  <path d="M42 40 Q50 49 58 40" fill="none" stroke="#C05030" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="44" y="51" width="12" height="9" rx="5" fill="${skin}"/>
+  <path d="M22 59 Q28 52 50 52 Q72 52 78 59 L81 95 Q50 100 19 95Z" fill="${color}"/>
+  <path d="M22 69 L24 95 Q50 100 76 95 L78 69 Q50 73 22 69Z" fill="rgba(255,255,255,.12)"/>
+  <path d="M22 61 Q7 69 3 86" stroke="${color}" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <circle cx="3" cy="87" r="6.5" fill="${skin}"/>
+  <path d="M78 61 Q93 51 95 39" stroke="${color}" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <circle cx="95" cy="38" r="6.5" fill="${skin}"/>
+  <path d="M26 93 L29 126 L50 123 L71 126 L74 93Z" fill="#1E1E33"/>
+  <circle cx="34" cy="110" r="4.5" fill="rgba(255,255,255,.09)"/>
+  <circle cx="66" cy="110" r="4.5" fill="rgba(255,255,255,.09)"/>
+  <ellipse cx="32" cy="127" rx="10.5" ry="5" fill="${color}"/>
+  <ellipse cx="32" cy="126" rx="8" ry="3" fill="${skin}"/>
+  <ellipse cx="68" cy="127" rx="10.5" ry="5" fill="${color}"/>
+  <ellipse cx="68" cy="126" rx="8" ry="3" fill="${skin}"/>
+</svg>`;}
+
+function elderSVG(w,h,color,skin){
+return `<svg viewBox="0 0 100 130" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="50" cy="28" rx="22" ry="18" fill="#CCCCCC"/>
+  <path d="M28 30 Q50 10 72 30 Q66 17 50 14 Q34 17 28 30Z" fill="#CCCCCC"/>
+  <ellipse cx="29" cy="34" rx="7" ry="10" fill="#CCCCCC" transform="rotate(-8 29 34)"/>
+  <ellipse cx="50" cy="37" rx="20" ry="21" fill="${skin}"/>
+  <circle cx="33" cy="41" r="6" fill="rgba(220,120,100,.17)"/>
+  <circle cx="67" cy="41" r="6" fill="rgba(220,120,100,.17)"/>
+  <path d="M31 39 Q29 43 31 48" fill="none" stroke="rgba(150,80,60,.22)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M69 39 Q71 43 69 48" fill="none" stroke="rgba(150,80,60,.22)" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="42" cy="35" r="7" fill="none" stroke="#8B6914" stroke-width="2.2"/>
+  <circle cx="58" cy="35" r="7" fill="none" stroke="#8B6914" stroke-width="2.2"/>
+  <line x1="49" y1="35" x2="51" y2="35" stroke="#8B6914" stroke-width="2.2"/>
+  <line x1="27" y1="35" x2="35" y2="35" stroke="#8B6914" stroke-width="2.2"/>
+  <line x1="65" y1="35" x2="73" y2="35" stroke="#8B6914" stroke-width="2.2"/>
+  <circle cx="42" cy="35" r="2.5" fill="#2D1B0E"/>
+  <circle cx="58" cy="35" r="2.5" fill="#2D1B0E"/>
+  <circle cx="43" cy="33.9" r="0.9" fill="white"/>
+  <circle cx="59" cy="33.9" r="0.9" fill="white"/>
+  <path d="M37 47 Q50 58 63 47" fill="none" stroke="#C05030" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="44" y="57" width="12" height="9" rx="5" fill="${skin}"/>
+  <path d="M19 65 Q27 58 50 58 Q73 58 81 65 L83 107 Q50 112 17 107Z" fill="${color}"/>
+  <path d="M50 58 L50 108" stroke="rgba(255,255,255,.14)" stroke-width="1.8"/>
+  <path d="M28 74 Q50 77 72 74" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.2"/>
+  <path d="M19 66 Q9 76 11 97" stroke="${color}" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path d="M81 66 Q91 76 89 97" stroke="${color}" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <circle cx="11" cy="98" r="6.5" fill="${skin}"/>
+  <circle cx="89" cy="98" r="6.5" fill="${skin}"/>
+  <line x1="91" y1="99" x2="99" y2="130" stroke="#8B6914" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M84 97 Q91 95 97 99" fill="none" stroke="#8B6914" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M27 105 L32 127 L50 124 L68 127 L73 105Z" fill="#445566"/>
+  <ellipse cx="35" cy="127" rx="10" ry="5" fill="#5D4037"/>
+  <ellipse cx="65" cy="127" rx="10" ry="5" fill="#5D4037"/>
+</svg>`;}
+
+function charSVG(char,w,h){
+  const {id,color,skin}=char;
+  if(id==='child') return childSVG(w,h,color,skin);
+  if(id==='teen')  return teenSVG(w,h,color,skin);
+  if(id==='adult') return adultSVG(w,h,color,skin);
+  if(id==='elder') return elderSVG(w,h,color,skin);
+}
+function svg(char,sz){
+  const m={tiny:[40,52],sm:[58,75],md:[70,90],lg:[96,124]};
+  const[w,h]=m[sz]||m.lg;
+  return charSVG(char,w,h);
+}
+
+// ═══════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+// ═══════════════════════════════════
+//  SPLASH
+// ═══════════════════════════════════
+function renderSplash(){
+  const el=document.getElementById('splash');
+  el.innerHTML=`
+    <div class="splash-stars">★ ★ ★ ★ ★</div>
+    <div class="splash-chars">
+      ${CHARS.map((c,i)=>`<div class="float" style="animation-delay:${i*.35}s">${svg(c,'sm')}</div>`).join('')}
+    </div>
+    <h1 class="game-title">Lazer &<br><span class="title-em">Recreação</span><br>para Todas<br>as Idades</h1>
+    <p class="splash-sub">Um quiz educativo sobre atividades de lazer e recreação ao longo da vida</p>
+    <button class="btn-play" onclick="renderSelect()">▶ Jogar Agora</button>
+  `;
+  go('splash');
+}
+
+// ═══════════════════════════════════
+//  SELECT
+// ═══════════════════════════════════
+function renderSelect(){
+  const allDone=CHARS.every(c=>S.done[c.id]!==undefined);
+  const el=document.getElementById('select-screen');
+  el.innerHTML=`
+    <div class="sel-header">
+      <div class="sel-title">Escolha um Personagem</div>
+      <div class="sel-sub">Responda 3 perguntas por personagem</div>
+    </div>
+    <div class="chars-grid">
+      ${CHARS.map((c,i)=>{
+        const done=S.done[c.id]!==undefined;
+        const score=S.done[c.id];
+        return `<div class="char-card${done?' done':''}"
+          ${done?'':'onclick="startChar(\''+c.id+'\')"'}
+          style="border-color:${done?'rgba(255,255,255,.06)':'rgba(255,255,255,.12)'}">
+          <div class="char-glow" style="background:radial-gradient(circle at 50% 80%,${c.color},transparent 70%)"></div>
+          ${done?'<div class="done-badge">✓</div>':''}
+          <div class="float" style="animation-delay:${i*.38}s">${svg(c,'md')}</div>
+          <div class="c-name" style="color:${c.color}">${c.name}</div>
+          <div class="c-age">${c.label} · ${c.age}</div>
+          <div class="c-tag" style="background:${c.bg};color:${c.color}">${c.topic}</div>
+          ${done?`<div class="c-score">${score}/3 acertos ✓</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+    ${allDone?`<div class="finish-row">
+      <button class="btn-main" style="background:linear-gradient(135deg,#FFD700,#FF9B00)" onclick="renderFinalResult()">🏆 Ver Resultado Final</button>
+    </div>`:''}
+  `;
+  go('select-screen');
+}
+
+// ═══════════════════════════════════
+//  QUIZ
+// ═══════════════════════════════════
+function startChar(id){
+  const char=CHARS.find(c=>c.id===id);
+  S.char=char;S.q=0;S.score=0;S.answered=false;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const char=S.char;
+  const q=char.qs[S.q];
+  S.shuffled=shuffle(q.opts);
+  S.answered=false;
+  const pctBefore=(S.q/3)*100;
+  const pctAfter=((S.q+1)/3)*100;
+  const letters=['A','B','C','D'];
+  const el=document.getElementById('quiz-screen');
+  el.innerHTML=`
+    <div class="topbar">
+      <button class="back-btn" onclick="renderSelect()">←</button>
+      <div class="prog-wrap">
+        <div class="prog-row">
+          <span style="font-weight:800;color:${char.color};font-size:12px">${char.name} · ${char.label}</span>
+          <span>${S.q+1} / 3</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="pf" style="width:${pctBefore}%;background:${char.color}"></div>
+        </div>
+      </div>
+      <div class="score-pill">⭐ <span id="sp">${S.score}</span></div>
+    </div>
+
+    <div class="char-showcase">
+      <div class="float">${svg(char,'lg')}</div>
+      <div class="cs-name" style="color:${char.color}">${char.name}, ${char.age}</div>
+      <div class="cs-topic">${char.topic}</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">Pergunta ${S.q+1} de 3</div>
+      <div class="q-text">${q.q}</div>
+    </div>
+
+    <div class="opts-list" id="opts">
+      ${S.shuffled.map((o,i)=>`
+        <button class="opt" id="o${i}" onclick="pick(${i})">
+          <span class="opt-l">${letters[i]}</span>
+          <span>${o.t}</span>
+        </button>
+      `).join('')}
+    </div>
+
+    <div id="fb-area"></div>
+  `;
+  go('quiz-screen');
+  // Animate progress bar after render
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      const pf=document.getElementById('pf');
+      if(pf) pf.style.width=pctAfter+'%';
+    },80);
+  });
+}
+
+function pick(i){
+  if(S.answered)return;
+  S.answered=true;
+  const opt=S.shuffled[i];
+  const ok=opt.c;
+  document.querySelectorAll('.opt').forEach(b=>b.classList.add('off'));
+  const btn=document.getElementById('o'+i);
+  if(ok){
+    btn.classList.add('correct');
+    S.score++;
+    const sp=document.getElementById('sp');
+    if(sp) sp.textContent=S.score;
+  } else {
+    btn.classList.add('wrong');
+    S.shuffled.forEach((_,j)=>{
+      if(S.shuffled[j].c) document.getElementById('o'+j).classList.add('reveal-c');
+    });
+  }
+  const isLast=S.q===2;
+  const fb=document.getElementById('fb-area');
+  fb.innerHTML=`
+    <div class="fb-wrap ${ok?'correct-fb':'wrong-fb'}">
+      <div class="fb-title">${ok?'🎉 Muito bem!':'😅 Quase lá!'}</div>
+      <div class="fb-msg">${ok
+        ?'Resposta correta! Você está arrasando neste quiz!'
+        :'Não desanime! Continue aprendendo sobre lazer e recreação.'
+      }</div>
+      <button class="fb-next" onclick="nextQ()">${isLast?'Ver resultado →':'Próxima pergunta →'}</button>
+    </div>
+  `;
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function nextQ(){
+  if(S.q<2){
+    S.q++;
+    renderQuiz();
+  } else {
+    S.done[S.char.id]=S.score;
+    renderCharResult();
+  }
+}
+
+// ═══════════════════════════════════
+//  CHARACTER RESULT
+// ═══════════════════════════════════
+function renderCharResult(){
+  const char=S.char;
+  const score=S.score;
+  const stars=score===3?'⭐⭐⭐':score===2?'⭐⭐':score===1?'⭐':'';
+  const trophy=score===3?'🏆':score>=2?'🥈':'🎯';
+  const msg=score===3?'Incrível! Você domina o tema de lazer!'
+    :score===2?'Muito bom! Continue aprendendo sobre recreação!'
+    :score===1?'Boa tentativa! Explore mais sobre o lazer!'
+    :'Não desanime! O lazer é para todos!';
+  const allDone=CHARS.every(c=>S.done[c.id]!==undefined);
+  const next=CHARS.find(c=>S.done[c.id]===undefined);
+  const el=document.getElementById('result-screen');
+  el.innerHTML=`
+    <div style="font-size:58px;animation:pop .5s ease">${trophy}</div>
+    <div class="res-title">Resultado de ${char.name}</div>
+    <div style="font-size:14px;color:var(--muted)">${char.label} · ${char.topic}</div>
+    <div class="score-ring" style="border-color:${char.color};background:${char.bg}">
+      <div class="ring-num" style="color:${char.color}">${score}/3</div>
+      <div class="ring-lbl">acertos</div>
+    </div>
+    <div style="font-size:28px;letter-spacing:6px">${stars}</div>
+    <div class="res-msg">${msg}</div>
+    <div class="btn-row" style="width:100%">
+      ${allDone
+        ?`<button class="btn-main" style="background:linear-gradient(135deg,#FFD700,#FF9B00)" onclick="renderFinalResult()">🏆 Ver Resultado Final</button>`
+        :`<button class="btn-main" style="background:linear-gradient(135deg,${next.color},${next.dark})" onclick="startChar('${next.id}')">Próximo: ${next.name} →</button>`
+      }
+      <button class="btn-sec" onclick="renderSelect()">Escolher personagem</button>
+    </div>
+  `;
+  go('result-screen');
+}
+
+// ═══════════════════════════════════
+//  FINAL RESULT
+// ═══════════════════════════════════
+function renderFinalResult(){
+  const total=Object.values(S.done).reduce((a,b)=>a+b,0);
+  const pct=Math.round((total/12)*100);
+  const g=total>=11?{e:'🏆',t:'Especialista em Lazer!',c:'#FFD700'}
+    :total>=8?{e:'🥇',t:'Ótimo Desempenho!',c:'#2EC4B6'}
+    :total>=5?{e:'🥈',t:'Bom Trabalho!',c:'#9B5DE5'}
+    :{e:'🎯',t:'Continue Explorando!',c:'#FF6B35'};
+  const msg=total>=11?'Parabéns! Você conhece muito bem a importância do lazer e da recreação em todas as fases da vida!'
+    :total>=8?'Muito bom! Continue aprendendo sobre atividades de lazer e recreação para todas as idades!'
+    :total>=5?'Bom esforço! O lazer é essencial em cada fase da vida. Que tal rever o conteúdo?'
+    :'O lazer é fundamental para nossa saúde e felicidade em todas as idades. Continue aprendendo!';
+  const el=document.getElementById('result-screen');
+  el.innerHTML=`
+    <div style="font-size:64px">${g.e}</div>
+    <div style="font-size:13px;letter-spacing:5px;color:var(--muted)">RESULTADO FINAL</div>
+    <div class="res-title" style="color:${g.c}">${g.t}</div>
+    <div class="score-ring" style="border-color:${g.c};background:rgba(255,255,255,.05)">
+      <div class="ring-num" style="color:${g.c}">${total}</div>
+      <div class="ring-lbl">de 12 pontos</div>
+    </div>
+    <div style="font-size:17px;font-weight:800;color:var(--muted)">${pct}% de acertos</div>
+    <div class="mini-chars-row">
+      ${CHARS.map(c=>`<div class="mini-c">
+        ${svg(c,'tiny')}
+        <div class="mc-name" style="color:${c.color}">${c.name}</div>
+        <div class="mc-score">${S.done[c.id]||0}/3</div>
+      </div>`).join('')}
+    </div>
+    <div class="res-msg">${msg}</div>
+    <div class="btn-row">
+      <button class="btn-main" style="background:linear-gradient(135deg,#FF6B35,#E84855)" onclick="resetGame()">↺ Jogar Novamente</button>
+    </div>
+  `;
+  go('result-screen');
+}
+
+// ═══════════════════════════════════
+//  RESET
+// ═══════════════════════════════════
+function resetGame(){
+  S.done={};S.char=null;S.q=0;S.score=0;S.answered=false;
+  renderSplash();
+}
+
+// ═══════════════════════════════════
+//  INIT
+// ═══════════════════════════════════
+renderSplash();
+</script>
+</body>
+</html>
